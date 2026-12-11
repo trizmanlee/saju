@@ -1089,19 +1089,19 @@
     const score = 70 + (seed % 29);
 
     const summary = SUMMARIES[seed % SUMMARIES.length];
-    const money = MONEY_POOL[(seed >> 3) % MONEY_POOL.length];
-    const work = WORK_POOL[(seed >> 5) % WORK_POOL.length];
-    const social = SOCIAL_POOL[(seed >> 7) % SOCIAL_POOL.length];
-    const health = HEALTH_POOL[(seed >> 9) % HEALTH_POOL.length];
+    const money = MONEY_POOL[(seed >>> 3) % MONEY_POOL.length];
+    const work = WORK_POOL[(seed >>> 5) % WORK_POOL.length];
+    const social = SOCIAL_POOL[(seed >>> 7) % SOCIAL_POOL.length];
+    const health = HEALTH_POOL[(seed >>> 9) % HEALTH_POOL.length];
 
-    const sMoney = 3 + ((seed >> 2) % 3);
-    const sWork = 3 + ((seed >> 4) % 3);
-    const sSocial = 3 + ((seed >> 6) % 3);
-    const sHealth = 3 + ((seed >> 8) % 3);
+    const sMoney = 3 + ((seed >>> 2) % 3);
+    const sWork = 3 + ((seed >>> 4) % 3);
+    const sSocial = 3 + ((seed >>> 6) % 3);
+    const sHealth = 3 + ((seed >>> 8) % 3);
 
-    const luckyColor = COLORS[(seed >> 10) % COLORS.length];
-    const luckyNum = ((seed >> 12) % 45) + 1;
-    const luckyDir = DIRS[(seed >> 14) % DIRS.length];
+    const luckyColor = COLORS[(seed >>> 10) % COLORS.length];
+    const luckyNum = ((seed >>> 12) % 45) + 1;
+    const luckyDir = DIRS[(seed >>> 14) % DIRS.length];
 
     const sCh = STEMS[sj.dp.stem];
     const bCh = BRANCHES[sj.dp.branch];
