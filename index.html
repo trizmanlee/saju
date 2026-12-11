@@ -72,13 +72,13 @@
     border: 1px solid var(--border); color: var(--ink-muted); white-space: nowrap;
   }
   .tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: var(--surface-2);
     padding: 4px; border-radius: 14px; margin-bottom: 14px;
   }
   .tab-btn {
     border: 0; background: transparent; color: var(--ink-muted); font-family: inherit;
-    font-size: 14px; font-weight: 700; padding: 11px 12px; border-radius: 10px; cursor: pointer;
-    transition: all 0.15s ease;
+    font-size: 13px; font-weight: 700; padding: 11px 6px; border-radius: 10px; cursor: pointer;
+    transition: all 0.15s ease; white-space: nowrap;
   }
   .tab-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
   .panel {
@@ -279,8 +279,9 @@
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" id="tabSaju" type="button">🀄 동양 사주</button>
-    <button class="tab-btn" id="tabTarot" type="button">🃏 서양 타로</button>
+    <button class="tab-btn active" id="tabSaju" type="button">🀄 사주</button>
+    <button class="tab-btn" id="tabTarot" type="button">🃏 타로</button>
+    <button class="tab-btn" id="tabZodiac" type="button">🐾 띠별</button>
   </div>
 
   <!-- ================= 사주 ================= -->
@@ -404,6 +405,15 @@
     </section>
 
     <div id="tarotReading" class="reading hidden"></div>
+  </section>
+
+  <!-- ================= 띠별 ================= -->
+  <section id="panelZodiac" class="hidden">
+    <section class="panel">
+      <p class="panel-title">내 띠를 눌러 오늘의 기운을 바로 보세요 (생년월일 없이 한 번에)</p>
+      <div class="zodiac-grid" id="zodiacGrid"></div>
+    </section>
+    <div id="zodiacResult" class="hidden"></div>
   </section>
 
   <footer>
@@ -958,18 +968,22 @@
 
   const tabSaju = document.getElementById('tabSaju');
   const tabTarot = document.getElementById('tabTarot');
+  const tabZodiac = document.getElementById('tabZodiac');
   const panelSaju = document.getElementById('panelSaju');
   const panelTarot = document.getElementById('panelTarot');
-  function showSaju() {
-    tabSaju.classList.add('active'); tabTarot.classList.remove('active');
-    panelSaju.classList.remove('hidden'); panelTarot.classList.add('hidden');
+  const panelZodiac = document.getElementById('panelZodiac');
+  const ALL_TABS = [tabSaju, tabTarot, tabZodiac];
+  const ALL_PANELS = [panelSaju, panelTarot, panelZodiac];
+  function activate(tab, panel) {
+    ALL_TABS.forEach(function (t) { t.classList.toggle('active', t === tab); });
+    ALL_PANELS.forEach(function (p) { p.classList.toggle('hidden', p !== panel); });
   }
-  function showTarot() {
-    tabTarot.classList.add('active'); tabSaju.classList.remove('active');
-    panelTarot.classList.remove('hidden'); panelSaju.classList.add('hidden');
-  }
+  function showSaju() { activate(tabSaju, panelSaju); }
+  function showTarot() { activate(tabTarot, panelTarot); }
+  function showZodiac() { activate(tabZodiac, panelZodiac); }
   tabSaju.addEventListener('click', showSaju);
   tabTarot.addEventListener('click', showTarot);
+  tabZodiac.addEventListener('click', showZodiac);
   document.getElementById('btnGoTarot').addEventListener('click', function () {
     showTarot();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1112,7 +1126,7 @@
     const hourLabel = hasHour ? ' · ' + sj.hourInfo.name.split(' ')[0] : ' · 시간 모름';
 
     document.getElementById('resMeta').textContent =
-      calLabel + hourLabel + ' · ' + myZodiac.name + ' · ' + sCh.ko + bCh.ko + '일간';
+      calLabel + hourLabel + ' · ' + myZodiac.name + ' · ' + sCh.ko + sCh.el + ' 일간';
     document.getElementById('resTitle').textContent = who + '의 오늘 운세';
     document.getElementById('resScore').textContent = score + '점';
     document.getElementById('resSummary').textContent = summary;
@@ -1297,6 +1311,93 @@
     buildDeck();
   });
   document.getElementById('btnShuffle').addEventListener('click', buildDeck);
+
+  /* ================= 띠별 빠른 운세 ================= */
+  const zodiacGrid = document.getElementById('zodiacGrid');
+  const zodiacResult = document.getElementById('zodiacResult');
+
+  function renderZodiacQuick(z) {
+    const seed = hashStr('v2|' + dateKey + '|zodiac|' + z.key);
+    const score = 70 + (seed % 29);
+    const summary = SUMMARIES[seed % SUMMARIES.length];
+    const money = MONEY_POOL[(seed >>> 3) % MONEY_POOL.length];
+    const work = WORK_POOL[(seed >>> 5) % WORK_POOL.length];
+    const social = SOCIAL_POOL[(seed >>> 7) % SOCIAL_POOL.length];
+    const health = HEALTH_POOL[(seed >>> 9) % HEALTH_POOL.length];
+    const sMoney = 3 + ((seed >>> 2) % 3);
+    const sWork = 3 + ((seed >>> 4) % 3);
+    const sSocial = 3 + ((seed >>> 6) % 3);
+    const sHealth = 3 + ((seed >>> 8) % 3);
+    const luckyColor = COLORS[(seed >>> 10) % COLORS.length];
+    const luckyNum = ((seed >>> 12) % 45) + 1;
+    const luckyDir = DIRS[(seed >>> 14) % DIRS.length];
+
+    function catCard(name, starCount, text) {
+      return '<div class="cat-card"><div class="cat-head"><span class="cat-name">' + name +
+        '</span><span class="cat-stars">' + stars(starCount) + '</span></div><p class="cat-text">' + text + '</p></div>';
+    }
+
+    const html =
+      '<article class="hero-card">' +
+      '<div class="hero-top"><div>' +
+      '<div class="hero-meta">' + z.emo + ' ' + z.name + ' · 12간지 빠른 운세</div>' +
+      '<h2 class="hero-title">' + z.name + ' 오늘의 운세</h2></div>' +
+      '<div class="score-box"><div class="score-num">' + score + '점</div><div class="score-lbl">오늘의 운세지수</div></div>' +
+      '</div>' +
+      '<p class="hero-summary">' + summary + '</p>' +
+      '<div class="lucky-bar">' +
+      '<div class="lucky-item"><div class="lucky-k">행운의 색</div><div class="lucky-v">' + luckyColor + '</div></div>' +
+      '<div class="lucky-item"><div class="lucky-k">행운의 숫자</div><div class="lucky-v">' + luckyNum + '</div></div>' +
+      '<div class="lucky-item"><div class="lucky-k">오늘의 방향</div><div class="lucky-v">' + luckyDir + '</div></div>' +
+      '</div></article>' +
+      '<div class="cat-grid">' +
+      catCard('💰 재물운', sMoney, money) +
+      catCard('💼 일·사업운', sWork, work) +
+      catCard('🤝 대인운', sSocial, social) +
+      catCard('🌿 건강운', sHealth, health) +
+      '</div>' +
+      '<div class="share-box"><div class="share-head"><strong>📩 지인에게 띠 운세 보내기</strong>' +
+      '<button class="btn-sub" id="btnShareZodiac" type="button">전체 선택·복사</button></div>' +
+      '<textarea class="share-text" id="shareZodiac" readonly></textarea></div>';
+
+    zodiacResult.innerHTML = html;
+    zodiacResult.classList.remove('hidden');
+
+    const share = [
+      '🔮 [' + todayY + '.' + pad2(todayM) + '.' + pad2(todayD) + ' 띠별 운세] ' + z.emo + ' ' + z.name + ' (' + score + '점)',
+      summary,
+      '• 재물: ' + money,
+      '• 일/사업: ' + work,
+      '• 대인: ' + social,
+      '• 행운: ' + luckyColor + ' · 숫자 ' + luckyNum + ' · ' + luckyDir,
+      '👉 https://trizmanlee.github.io/saju/'
+    ].join('\n');
+    document.getElementById('shareZodiac').value = share;
+    document.getElementById('btnShareZodiac').addEventListener('click', function () {
+      copyShare('shareZodiac', this);
+    });
+  }
+
+  ZODIACS.forEach(function (z) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'zodiac-btn';
+    const emo = document.createElement('span');
+    emo.className = 'emo';
+    emo.textContent = z.emo;
+    const nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = z.name;
+    btn.appendChild(emo);
+    btn.appendChild(nm);
+    btn.addEventListener('click', function () {
+      Array.prototype.forEach.call(zodiacGrid.children, function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderZodiacQuick(z);
+      zodiacResult.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    zodiacGrid.appendChild(btn);
+  });
 
   buildDeck();
 })();
