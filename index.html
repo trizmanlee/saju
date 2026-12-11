@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>오늘의 운세 · 사주타로</title>
+<meta name="description" content="생년월일과 띠로 오늘의 운세를 바로 확인해 보세요">
+<meta property="og:title" content="오늘의 운세 · 사주타로">
+<meta property="og:description" content="생년월일과 띠로 오늘의 운세를 바로 확인해 보세요">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#24193d">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="오늘의 운세 · 사주타로">
+<meta name="twitter:description" content="생년월일과 띠로 오늘의 운세를 바로 확인해 보세요">
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --surface: #fffdf8;
+    --surface-2: #efe9dc;
+    --ink: #1e1b24;
+    --ink-muted: #665f70;
+    --accent: #7c3aed;
+    --accent-2: #b45309;
+    --gold: #c8963e;
+    --border: rgba(30, 27, 36, 0.11);
+    --shadow: 0 8px 24px rgba(30, 27, 36, 0.07);
+    --card-grad: linear-gradient(145deg, #24193d 0%, #3a2359 55%, #1f1733 100%);
+    --card-ink: #fdf9f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #110e18;
+      --surface: #1b1626;
+      --surface-2: #261f36;
+      --ink: #f4efe6;
+      --ink-muted: #a69db5;
+      --accent: #a78bfa;
+      --accent-2: #fbbf24;
+      --gold: #eab308;
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      --card-grad: linear-gradient(145deg, #1d1333 0%, #311d4d 55%, #150e26 100%);
+      --card-ink: #fdf9f0;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.55;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--card-grad);
+    color: #fcd34d;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    box-shadow: var(--shadow);
+  }
+  h1 {
+    font-family: 'Hahmlet', serif;
+    font-size: 20px;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+  .today-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 520px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+  }
+  .row-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .btn-primary {
+    flex: 1;
+    border: 0;
+    border-radius: 12px;
+    padding: 13px 16px;
+    background: var(--card-grad);
+    color: #fde68a;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:active { transform: scale(0.99); }
+  .zodiac-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (min-width: 600px) {
+    .zodiac-grid { grid-template-columns: repeat(6, 1fr); }
+  }
+  .zodiac-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .zodiac-btn.active {
+    border-color: var(--gold);
+    background: var(--surface-2);
+    box-shadow: 0 0 0 2px rgba(200, 150, 62, 0.25);
+  }
+  .zodiac-btn .emo { font-size: 22px; }
+  .zodiac-btn .nm { font-size: 12px; font-weight: 600; }
+
+  .hero-card {
+    background: var(--card-grad);
+    color: var(--card-ink);
+    border-radius: 20px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    border: 1px solid rgba(253, 230, 138, 0.22);
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .hero-meta {
+    font-size: 12px;
+    color: #e9d5ff;
+    margin-bottom: 4px;
+  }
+  .hero-title {
+    font-family: 'Hahmlet', serif;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0;
+    color: #fef3c7;
+  }
+  .score-box {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .score-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 32px;
+    font-weight: 800;
+    color: #fcd34d;
+    line-height: 1;
+  }
+  .score-lbl {
+    font-size: 11px;
+    color: #ddd6fe;
+  }
+  .hero-summary {
+    font-family: 'Hahmlet', serif;
+    font-size: 15.5px;
+    line-height: 1.65;
+    margin: 0;
+    color: #faf5ff;
+  }
+  .lucky-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+  }
+  .lucky-item {
+    text-align: center;
+  }
+  .lucky-k { font-size: 11px; color: #c4b5fd; }
+  .lucky-v { font-size: 13px; font-weight: 700; color: #fde68a; margin-top: 2px; }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 560px) {
+    .cat-grid { grid-template-columns: 1fr; }
+  }
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  }
+  .cat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .cat-name { font-size: 14px; font-weight: 700; }
+  .cat-stars { font-size: 12px; color: var(--accent-2); letter-spacing: 1px; }
+  .cat-text { font-size: 13.5px; color: var(--ink-muted); margin: 0; line-height: 1.55; }
+
+  .share-box {
+    background: var(--surface);
+    border: 1px dashed var(--gold);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .share-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .share-head strong { font-size: 13.5px; }
+  .btn-sub {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .share-text {
+    width: 100%;
+    min-height: 92px;
+    border: 0;
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin: 8px 0 0;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">🔮</div>
+      <div>
+        <h1>오늘의 운세 · 사주타로</h1>
+      </div>
+    </div>
+    <div class="today-pill" id="todayLabel"></div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBirth" type="button">생년월일 운세</button>
+    <button class="tab-btn" id="tabZodiac" type="button">띠별 빠른 운세</button>
+  </div>
+
+  <section class="panel" id="panelBirth">
+    <div class="form-grid">
+      <div class="field">
+        <label for="birthInput">생년월일</label>
+        <input id="birthInput" type="date" value="1985-01-01">
+      </div>
+      <div class="field">
+        <label for="calType">양력 / 음력</label>
+        <select id="calType">
+          <option value="solar">양력</option>
+          <option value="lunar">음력</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="nameInput">이름 또는 별명 (선택)</label>
+        <input id="nameInput" type="text" maxlength="16" placeholder="예: 영기, 지인 이름">
+      </div>
+      <div class="field">
+        <label for="genderInput">성별</label>
+        <select id="genderInput">
+          <option value="none">선택 안 함</option>
+          <option value="m">남성</option>
+          <option value="f">여성</option>
+        </select>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button class="btn-primary" id="btnCalc" type="button">✨ 오늘 운세 보기</button>
+    </div>
+    <p class="hint">입력한 정보는 이 화면에서만 계산되며 다른 사람에게 저장·공유되지 않아요.</p>
+  </section>
+
+  <section class="panel hidden" id="panelZodiac">
+    <div class="zodiac-grid" id="zodiacGrid"></div>
+  </section>
+
+  <div id="resultArea" class="hidden">
+    <article class="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-meta" id="resMeta"></div>
+          <h2 class="hero-title" id="resTitle"></h2>
+        </div>
+        <div class="score-box">
+          <div class="score-num" id="resScore"></div>
+          <div class="score-lbl">오늘의 운세지수</div>
+        </div>
+      </div>
+      <p class="hero-summary" id="resSummary"></p>
+      <div class="lucky-bar">
+        <div class="lucky-item">
+          <div class="lucky-k">행운의 색</div>
+          <div class="lucky-v" id="luckyColor"></div>
+        </div>
+        <div class="lucky-item">
+          <div class="lucky-k">행운의 숫자</div>
+          <div class="lucky-v" id="luckyNum"></div>
+        </div>
+        <div class="lucky-item">
+          <div class="lucky-k">오늘의 방향</div>
+          <div class="lucky-v" id="luckyDir"></div>
+        </div>
+      </div>
+    </article>
+
+    <div class="cat-grid">
+      <div class="cat-card">
+        <div class="cat-head"><span class="cat-name">💰 재물·금전운</span><span class="cat-stars" id="starMoney"></span></div>
+        <p class="cat-text" id="txtMoney"></p>
+      </div>
+      <div class="cat-card">
+        <div class="cat-head"><span class="cat-name">💼 일·사업운</span><span class="cat-stars" id="starWork"></span></div>
+        <p class="cat-text" id="txtWork"></p>
+      </div>
+      <div class="cat-card">
+        <div class="cat-head"><span class="cat-name">🤝 대인·애정운</span><span class="cat-stars" id="starLove"></span></div>
+        <p class="cat-text" id="txtLove"></p>
+      </div>
+      <div class="cat-card">
+        <div class="cat-head"><span class="cat-name">🌿 건강·컨디션</span><span class="cat-stars" id="starHealth"></span></div>
+        <p class="cat-text" id="txtHealth"></p>
+      </div>
+    </div>
+
+    <div class="share-box">
+      <div class="share-head">
+        <strong>📩 지인에게 운세 결과 보내기</strong>
+        <button class="btn-sub" id="btnSelectShare" type="button">전체 선택</button>
+      </div>
+      <textarea class="share-text" id="shareText" readonly></textarea>
+      <p class="hint" id="copyHint">전체 선택 후 복사해서 카톡이나 문자로 바로 보낼 수 있어요.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const ZODIACS = [
+    { key: 'rat', name: '쥐띠', emo: '🐭', mod: 4 },
+    { key: 'ox', name: '소띠', emo: '🐮', mod: 5 },
+    { key: 'tiger', name: '호랑이띠', emo: '🐯', mod: 6 },
+    { key: 'rabbit', name: '토끼띠', emo: '🐰', mod: 7 },
+    { key: 'dragon', name: '용띠', emo: '🐲', mod: 8 },
+    { key: 'snake', name: '뱀띠', emo: '🐍', mod: 9 },
+    { key: 'horse', name: '말띠', emo: '🐴', mod: 10 },
+    { key: 'goat', name: '양띠', emo: '🐑', mod: 11 },
+    { key: 'monkey', name: '원숭이띠', emo: '🐵', mod: 0 },
+    { key: 'rooster', name: '닭띠', emo: '🐔', mod: 1 },
+    { key: 'dog', name: '개띠', emo: '🐶', mod: 2 },
+    { key: 'pig', name: '돼지띠', emo: '🐷', mod: 3 }
+  ];
+
+  const ELEMENTS = ['목(木) · 성장의 기운', '화(火) · 열정의 기운', '토(土) · 안정의 기운', '금(金) · 결단의 기운', '수(水) · 지혜의 기운'];
+
+  const SUMMARIES = [
+    '막혔던 흐름이 서서히 풀리며 작은 신호가 큰 기회로 이어지는 날입니다. 오전엔 차분히 정리하고 오후에 움직이면 뜻밖의 반가운 소식이 찾아옵니다.',
+    '서두르지 않고 한 걸음 물러서서 보면 답이 선명해집니다. 오늘은 새로운 일보다 이미 손에 쥔 일을 단단히 마무리할수록 운이 크게 붙습니다.',
+    '사람 사이에서 좋은 기운이 들어오는 날입니다. 오랜만에 연락이 닿는 지인이나 가벼운 안부 인사가 생각지 못한 도움으로 돌아옵니다.',
+    '직감이 유난히 또렷한 하루입니다. 망설이던 선택이 있다면 첫 번째로 떠오른 기준을 믿어 보세요. 오후 늦게 작은 성취감이 따라옵니다.',
+    '에너지가 차오르지만 과욕만 경계하면 완벽한 하루가 됩니다. 중요한 결정이나 금전 거래는 한 번 더 확인하는 습관이 큰 복을 지켜 줍니다.',
+    '조용한 집중력이 빛을 발하는 날입니다. 남의 속도에 맞추기보다 나만의 리듬을 지킬 때 가장 깔끔한 결과가 손에 들어옵니다.',
+    '예상 밖의 변수도 유연하게 넘길 수 있는 운세입니다. 가벼운 산책이나 환기로 기분을 전환하면 막혀 있던 아이디어가 술술 풀립니다.',
+    '작은 친절과 배려가 배로 돌아오는 날입니다. 오늘 건넨 따뜻한 한마디가 앞으로의 든든한 인연과 신뢰를 만들어 줍니다.'
+  ];
+
+  const MONEY_POOL = [
+    '충동적인 소비만 줄여도 지갑이 두둑해지는 날입니다. 필요한 지출과 미룰 수 있는 지출을 구분하면 만족도가 높습니다.',
+    '미뤄 두었던 정산이나 소소한 할인·적립을 챙기기 좋은 날입니다. 작은 금액이라도 꼼꼼히 챙기면 흐름이 좋아집니다.',
+    '큰 투자나 모험보다는 현금을 지키고 흐름을 살피는 편이 유리합니다. 저녁 무렵 반가운 금전 소식이 들릴 수 있습니다.',
+    '주변의 정보에 흔들리지 말고 내가 아는 범위 안에서 판단하세요. 실속 있는 지출이 곧 재테크가 됩니다.',
+    '예상치 못한 작은 횡재수나 보너스 기운이 있습니다. 다만 달콤한 제안일수록 조건을 끝까지 확인하세요.'
+  ];
+
+  const WORK_POOL = [
+    '복잡해 보이던 일도 우선순위 3가지만 정하면 의외로 빠르게 정리됩니다. 오전 집중력이 특히 좋습니다.',
+    '혼자 끙끙대기보다 주변에 가볍게 의견을 구하면 훨씬 수월하게 풀립니다. 협업에서 좋은 성과가 납니다.',
+    '디테일에서 승부가 나는 날입니다. 문서나 숫자, 연락처 한 번만 더 확인하면 실수 없이 칭찬을 받습니다.',
+    '새로운 제안이나 아이디어가 떠오르기 좋은 날입니다. 메모해 두었다가 차분히 다듬으면 큰 무기가 됩니다.',
+    '묵묵히 해 온 일의 가치가 드러나는 하루입니다. 조급해하지 말고 평소 페이스를 유지하세요.'
+  ];
+
+  const LOVE_POOL = [
+    '가까운 사람에게 먼저 따뜻한 안부를 건네 보세요. 짧은 연락 하나가 분위기를 한결 부드럽게 만들어 줍니다.',
+    '상대의 말에 한 박자 여유를 두고 공감해 주면 오해가 풀리고 신뢰가 깊어집니다.',
+    '새로운 만남이나 모임에서 기분 좋은 인연을 만날 수 있는 날입니다. 밝은 표정이 최고의 매력입니다.',
+    '혼자만의 시간을 조금 갖는 것도 좋습니다. 내 마음이 편안해야 주변 사람에게도 좋은 기운이 전해집니다.',
+    '솔직하지만 부드러운 표현이 통하는 날입니다. 고마운 마음은 아끼지 말고 오늘 전해 보세요.'
+  ];
+
+  const HEALTH_POOL = [
+    '따뜻한 물 한 잔과 가벼운 스트레칭으로 몸을 깨우면 하루 컨디션이 한결 가벼워집니다.',
+    '어깨와 목의 긴장을 풀어 주세요. 잠깐 눈을 감고 깊게 호흡하는 것만으로도 피로가 크게 줄어듭니다.',
+    '무리한 일정보다는 충분한 수분 섭취와 규칙적인 식사가 보약인 날입니다.',
+    '일찍 잠자리에 들어 수면 리듬을 챙기면 내일 아침이 훨씬 상쾌해집니다.',
+    '바깥 공기를 15분만 쐬어도 머리가 맑아지고 기분 전환에 큰 도움이 됩니다.'
+  ];
+
+  const COLORS = ['딥 네이비', '골드 옐로우', '에메랄드 그린', '버건디', '스카이 블루', '크림 화이트', '라벤더'];
+  const DIRS = ['동쪽', '서쪽', '남쪽', '북쪽', '남동쪽', '북서쪽'];
+
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+  const dateKey = `${y}${m}${d}`;
+  document.getElementById('todayLabel').textContent = `${y}.${m}.${d} (${weekdays[now.getDay()]})`;
+
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function stars(n) {
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  function getZodiacByYear(year) {
+    const mod = year % 12;
+    return ZODIACS.find(z => z.mod === mod) || ZODIACS[0];
+  }
+
+  function getConstellation(month, day) {
+    const c = [
+      [1, 19, '염소자리'], [2, 18, '물병자리'], [3, 20, '물고기자리'],
+      [4, 19, '양자리'], [5, 20, '황소자리'], [6, 21, '쌍둥이자리'],
+      [7, 22, '게자리'], [8, 22, '사자자리'], [9, 22, '처녀자리'],
+      [10, 23, '천칭자리'], [11, 22, '전갈자리'], [12, 21, '사수자리'], [12, 31, '염소자리']
+    ];
+    for (let i = 0; i < c.length; i++) {
+      if (month < c[i][0] || (month === c[i][0] && day <= c[i][1])) return c[i][2];
+    }
+    return '염소자리';
+  }
+
+  function renderResult(opts) {
+    const seed = hashStr(`${dateKey}|${opts.seedKey}`);
+    const score = 70 + (seed % 29); // 70 ~ 98
+    const summary = SUMMARIES[seed % SUMMARIES.length];
+    const money = MONEY_POOL[(seed >> 3) % MONEY_POOL.length];
+    const work = WORK_POOL[(seed >> 5) % WORK_POOL.length];
+    const love = LOVE_POOL[(seed >> 7) % LOVE_POOL.length];
+    const health = HEALTH_POOL[(seed >> 9) % HEALTH_POOL.length];
+
+    const sMoney = 3 + ((seed >> 2) % 3);
+    const sWork = 3 + ((seed >> 4) % 3);
+    const sLove = 3 + ((seed >> 6) % 3);
+    const sHealth = 3 + ((seed >> 8) % 3);
+
+    const color = COLORS[(seed >> 10) % COLORS.length];
+    const num = ((seed >> 12) % 45) + 1;
+    const dir = DIRS[(seed >> 14) % DIRS.length];
+
+    document.getElementById('resMeta').textContent = opts.meta;
+    document.getElementById('resTitle').textContent = opts.title;
+    document.getElementById('resScore').textContent = `${score}점`;
+    document.getElementById('resSummary').textContent = summary;
+    document.getElementById('luckyColor').textContent = color;
+    document.getElementById('luckyNum').textContent = `${num}`;
+    document.getElementById('luckyDir').textContent = dir;
+
+    document.getElementById('starMoney').textContent = stars(sMoney);
+    document.getElementById('txtMoney').textContent = money;
+    document.getElementById('starWork').textContent = stars(sWork);
+    document.getElementById('txtWork').textContent = work;
+    document.getElementById('starLove').textContent = stars(sLove);
+    document.getElementById('txtLove').textContent = love;
+    document.getElementById('starHealth').textContent = stars(sHealth);
+    document.getElementById('txtHealth').textContent = health;
+
+    const shareBody = [
+      `🔮 [${y}.${m}.${d} 오늘의 운세] ${opts.title} (${score}점)`,
+      summary,
+      `• 재물: ${money}`,
+      `• 일/사업: ${work}`,
+      `• 대인/애정: ${love}`,
+      `• 행운: ${color} · 숫자 ${num} · ${dir}`
+    ].join('\n');
+    document.getElementById('shareText').value = shareBody;
+
+    document.getElementById('resultArea').classList.remove('hidden');
+  }
+
+  // Tabs
+  const tabBirth = document.getElementById('tabBirth');
+  const tabZodiac = document.getElementById('tabZodiac');
+  const panelBirth = document.getElementById('panelBirth');
+  const panelZodiac = document.getElementById('panelZodiac');
+
+  tabBirth.addEventListener('click', () => {
+    tabBirth.classList.add('active');
+    tabZodiac.classList.remove('active');
+    panelBirth.classList.remove('hidden');
+    panelZodiac.classList.add('hidden');
+  });
+
+  tabZodiac.addEventListener('click', () => {
+    tabZodiac.classList.add('active');
+    tabBirth.classList.remove('active');
+    panelZodiac.classList.remove('hidden');
+    panelBirth.classList.add('hidden');
+  });
+
+  // Birth calc
+  document.getElementById('btnCalc').addEventListener('click', () => {
+    const birth = document.getElementById('birthInput').value || '1985-01-01';
+    const cal = document.getElementById('calType').value === 'lunar' ? '음력' : '양력';
+    const name = document.getElementById('nameInput').value.trim();
+    const gender = document.getElementById('genderInput').value;
+    const parts = birth.split('-').map(Number);
+    const by = parts[0] || 1985;
+    const bm = parts[1] || 1;
+    const bd = parts[2] || 1;
+    const z = getZodiacByYear(by);
+    const star = getConstellation(bm, bd);
+    const elem = ELEMENTS[(by + bm + bd) % ELEMENTS.length];
+
+    const who = name ? `${name} 님` : `${z.emo} ${z.name}`;
+    renderResult({
+      seedKey: `${birth}|${cal}|${gender}|${name}`,
+      meta: `${cal} ${birth} · ${z.name} · ${star} · ${elem}`,
+      title: `${who}의 오늘 운세`
+    });
+  });
+
+  // Zodiac grid
+  const zGrid = document.getElementById('zodiacGrid');
+  ZODIACS.forEach((z) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'zodiac-btn';
+    const emo = document.createElement('span');
+    emo.className = 'emo';
+    emo.textContent = z.emo;
+    const nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = z.name;
+    btn.appendChild(emo);
+    btn.appendChild(nm);
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.zodiac-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderResult({
+        seedKey: `zodiac|${z.key}`,
+        meta: `${z.emo} 12간지 빠른 운세`,
+        title: `${z.name} 오늘의 운세`
+      });
+    });
+    zGrid.appendChild(btn);
+  });
+
+  // Select share text
+  document.getElementById('btnSelectShare').addEventListener('click', () => {
+    const ta = document.getElementById('shareText');
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      document.getElementById('copyHint').textContent = '복사되었어요! 카톡이나 문자에 바로 붙여넣기 하시면 돼요.';
+    } catch (e) {
+      document.getElementById('copyHint').textContent = '전체 선택됐어요. 길게 눌러 복사해 주세요.';
+    }
+  });
+})();
+</script>
+</body>
+</html>
