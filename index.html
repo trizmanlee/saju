@@ -1777,12 +1777,18 @@
       btn.textContent = '복사 완료!';
       setTimeout(function () { btn.textContent = label; }, 1800);
     };
+    const fail = function () {
+      const ta = document.getElementById('shareTarot');
+      if (ta) { try { ta.focus(); ta.select(); } catch (e) {} }
+      btn.textContent = '길게 눌러 복사';
+      setTimeout(function () { btn.textContent = label; }, 2200);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () {
-        if (fallbackCopy(text)) done(); else btn.textContent = '복사 실패';
+        if (fallbackCopy(text)) done(); else fail();
       });
     } else if (fallbackCopy(text)) done();
-    else btn.textContent = '복사 실패';
+    else fail();
   }
 
   function renderReading() {
