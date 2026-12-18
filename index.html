@@ -633,6 +633,10 @@
   }
   function stars(n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
   function pad2(n) { return String(n).padStart(2, '0'); }
+  function josa(word, vowel, cons) {
+    const c = word.charCodeAt(word.length - 1);
+    return (c >= 0xAC00 && c <= 0xD7A3 && ((c - 0xAC00) % 28) !== 0) ? cons : vowel;
+  }
 
   /* 일진: 1970-01-01 기준 누적일 + 17 = 60갑자 인덱스 (1971-08-17 갑술, 2026-12-12 경신 검증) */
   function cycleIndex(y, m, d) {
@@ -1321,9 +1325,9 @@
     }
     let eh = '<p class="balance-line">' + totalLetters + '글자 중 ';
     if (maxC === minC) {
-      eh += '<b>' + elCountTxt(strongEls) + '</b>으로 다섯 오행이 고르게 자리 잡고 있어요.</p>';
+      eh += '<b>' + elCountTxt(strongEls) + '</b>로 다섯 오행이 고르게 자리 잡고 있어요.</p>';
     } else {
-      eh += '<b>' + elCountTxt(strongEls) + '</b>이 가장 많고, <b>' + elCountTxt(weakEls) + '</b>' +
+      eh += '<b>' + elCountTxt(strongEls) + '</b>가 가장 많고, <b>' + elCountTxt(weakEls) + '</b>' +
         (isDeficient ? ' 기운이 아예 비어 있어요.' : ' 기운이 상대적으로 적어요.') + '</p>';
     }
     eh += '<div class="tip-grid">';
@@ -1712,7 +1716,7 @@
   function buildSynth(cards, topic) {
     if (cards.length === 1) {
       const c = cards[0];
-      let s = '오늘의 카드 ' + c.card.ko + (c.isRev ? ' (역방향)' : '') + '는 "' + c.data.kw + '"의 메시지를 전해요. ' +
+      let s = '오늘의 카드 ' + c.card.ko + (c.isRev ? ' (역방향)' : '') + ' — "' + c.data.kw + '"의 메시지를 전해요. ' +
         c.data.sum + ' ';
       s += topic.id === 'all'
         ? '오늘은 ' + c.data.advice
@@ -1721,9 +1725,9 @@
     }
     const a = cards[0], b = cards[1], c = cards[2];
     const upCount = cards.filter(function (x) { return !x.isRev; }).length;
-    let s = '현재 자리의 ' + a.card.ko + (a.isRev ? ' (역방향)' : '') + '는 지금 "' + a.data.kw + '"의 기운이 머물고 있음을 말해요. ';
-    s += '핵심 카드 ' + b.card.ko + (b.isRev ? ' (역방향)' : '') + '는 "' + b.data.kw + '" — ' + b.data.sum + ' ';
-    s += '조언 카드 ' + c.card.ko + (c.isRev ? ' (역방향)' : '') + '는 "' + c.data.advice + '"라고 이르네요. ';
+    let s = '현재 자리에는 ' + a.card.ko + (a.isRev ? ' (역방향)' : '') + ' 카드가 나와, 지금 "' + a.data.kw + '"의 기운이 머물고 있음을 말해요. ';
+    s += '핵심 자리의 ' + b.card.ko + (b.isRev ? ' (역방향)' : '') + ' 카드는 "' + b.data.kw + '" — ' + b.data.sum + ' ';
+    s += '조언 자리의 ' + c.card.ko + (c.isRev ? ' (역방향)' : '') + ' 카드는 "' + c.data.advice + '"라고 이르네요. ';
     if (topic.id !== 'all') {
       s += topic.label + '의 흐름으로 엮으면 — ' + topicAdvice(c.card, c.data, c.isRev, topic.id).body + ' ';
     }
@@ -1750,7 +1754,7 @@
           : '일지와 특별한 충돌 없이 담담한 흐름이에요.';
     return '<div class="ew-box">' +
       '<div class="ew-title">☯ 동서양 종합 한마디</div>' +
-      '<p>사주에서는 오늘 일진 <b>' + lastSaju.iljinGanji + '(' + lastSaju.iljinKo + ')</b>이 내 일간 <b>' +
+      '<p>사주에서는 오늘 일진 <b>' + lastSaju.iljinGanji + '(' + lastSaju.iljinKo + ')</b>' + josa(lastSaju.iljinKo, '가', '이') + ' 내 일간 <b>' +
       ds.ch + '(' + ds.ko + lastSaju.dmEl + ')</b>에 <b>' + lastSaju.tg + '</b> 기운을 더해요. ' +
       tgi.short + ' ' + relLine + '</p>' +
       '<p>여기에 타로 <b>' + card.ko + (isRev ? ' 역방향' : ' 정방향') + '</b>의 "' + data.kw +
