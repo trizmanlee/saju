@@ -893,7 +893,7 @@
       '활동량이 늘고 추진력이 붙는 시간이에요. 미뤄 둔 일을 밀고 나가기 좋습니다.',
       '사람 사이의 흐름이 좋아져 미팅·상담·연락에 유리한 시간이에요.',
       '졸음과 집중력 저하가 오기 쉬워요. 10분 환기하고 몸을 움직이면 다시 집중이 됩니다.',
-      '수의와 결단이 잘 통하는 시간이에요. 견적·계약·정산처럼 숫자가 오가는 일에 좋습니다.',
+      '숫자와 결단이 잘 통하는 시간이에요. 견적·계약·정산처럼 숫자가 오가는 일에 좋습니다.',
       '예상치 못한 도움이나 반가운 연락이 들어올 수 있어요. 받는 말과 제안을 한 번 더 확인하세요.'
     ],
     nt: [
@@ -1327,8 +1327,8 @@
     if (maxC === minC) {
       eh += '<b>' + elCountTxt(strongEls) + '</b>로 다섯 오행이 고르게 자리 잡고 있어요.</p>';
     } else {
-      eh += '<b>' + elCountTxt(strongEls) + '</b>가 가장 많고, <b>' + elCountTxt(weakEls) + '</b>' +
-        (isDeficient ? ' 기운이 아예 비어 있어요.' : ' 기운이 상대적으로 적어요.') + '</p>';
+      eh += '<b>' + elCountTxt(strongEls) + '</b>가 가장 많고, <b>' + weakEls.join('·') + '</b> 오행은 ' +
+        (isDeficient ? '0개로 기운이 아예 비어 있어요.' : '상대적으로 적어요.') + '</p>';
     }
     eh += '<div class="tip-grid">';
     weakEls.slice(0, 2).forEach(function (k) {
@@ -1664,6 +1664,7 @@
     if (picked.indexOf(n) >= 0) return;
     picked.push(n);
     node.classList.add('picked');
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
     if (picked.length >= spreadSize) {
       Array.prototype.forEach.call(deckEl.children, function (c) {
         if (!c.classList.contains('picked')) c.classList.add('locked');
